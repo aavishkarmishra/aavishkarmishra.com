@@ -1,5 +1,5 @@
 {
-"updated": "2026-12-17 11:53 IST",
+"updated": "2026-12-17 19:08 IST",
 "cf": [
 "cf1046C",
 "cf1099C",
@@ -177,5 +177,25 @@
 "valid-parenthesis-string",
 "valid-perfect-square"
 ],
+"lcAcAt": {
+"4sum": 1793711567,
+"find-peak-element": 1791276361,
+"longest-consecutive-sequence": 1794919031,
+"longest-substring-without-repeating-characters": 1794227733,
+"majority-element": 1793699441,
+"majority-element-ii": 1793700670,
+"maximize-sum-of-squares-of-digits": 1792002856,
+"maximum-alternating-sum-of-squares": 1791894515,
+"maximum-product-subarray": 1794228339,
+"next-permutation": 1793596075,
+"reverse-pairs": 1793704445,
+"rotate-image": 1794928110,
+"search-a-2d-matrix": 1793698902,
+"sort-colors": 1793598380,
+"subarray-sum-equals-k": 1794236433,
+"subarrays-distinct-element-sum-of-squares-i": 1792050670,
+"two-sum": 1793704677,
+"unique-paths": 1793701447
+},
 "lcTotal": 667
 }
