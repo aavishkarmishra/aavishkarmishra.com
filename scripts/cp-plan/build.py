@@ -408,7 +408,7 @@ def reset_plan(wi):
                 content = [B(2, '09:30–12:00', 'Catch-up', [task(f'cu{iso}', "Finish this week's unticked items, and prepare for any interviews coming up"), task(f'ups{iso}', 'Upsolve the LeetCode Weekly')])]
                 if p == PHASE2_WEEKS - 1:
                     content.append(B(3, '12:00–12:30', 'Readiness gates', [task(f'gate{iso}_{i}', g) for i, g in enumerate(IV.GATES)] +
-                                     [task(f'gate{iso}_ask', 'All met: ask for the Google referral. Not yet: keep interviewing at the other companies and ask for another interview week here')]))
+                                     [task(f'gate{iso}_ask', 'All met: send every application from your plan, within 2 weeks, Google last. Not yet: do not apply (a fail locks a company for 6–12 months); ask for another interview week here')]))
             add_day(day, wi, fixed_for(day, True), content)
         week('Interview mode: timed sets, mocks, applications', 'Mornings: unseen timed problems. Mocks on Wednesday (design) and Saturday (coding). Evenings: applications.')
         wi += 1; d += dt.timedelta(7)

@@ -134,6 +134,9 @@ LLD = [
     D('concurrency', 'OS: process vs thread, mutex, condition variable, semaphore, deadlock (4 conditions), virtual memory basics', 'https://en.cppreference.com/w/cpp/thread'),
     D('lru-mt', 'LLD: thread-safe LRU cache and a bounded producer-consumer queue in C++ (std::mutex, std::condition_variable)'),
     D('parking', 'LLD: parking lot and elevator. Classes, interactions, where it extends'),
+    D('mc-splitwise', 'Machine coding (90 min): Splitwise in C++. Working code, clean classes, a few tests. Uber and Atlassian run rounds like this'),
+    D('mc-booking', 'Machine coding (90 min): movie ticket booking with seat locks, so two users cannot book the same seat'),
+    D('concurrency-2', 'Concurrency in C++: thread pool, read-write lock, and a rate limiter that is safe across threads. Databricks has a round on this'),
 ]
 BEHAVIOURAL = [
     D('bh-stories', 'Behavioural: write 6–8 stories from work (situation, what you did, result with a number)', n='Cover: a conflict, a mistake, a hard bug, leading without authority, an ambiguous task, helping a teammate.'),
@@ -147,19 +150,21 @@ JOB = [
     J('resume-review', 'Resume: send it to 2 people for review, one of them at a company you want'),
     J('linkedin', 'LinkedIn: match the headline and experience to the resume. Open to work, visible to recruiters only'),
     J('companies', 'Company list: 8–10 targets in 3 tiers. Note each loop: rounds, design or not, LLD or not',
-      n='Warm-ups to interview at first (for example Microsoft, Amazon, Uber, Atlassian, Salesforce). A main tier you would happily join. Google last, once the gates are met.'),
+      n='Bar: 60 LPA+ CTC with 40 L+ base in Bangalore, or 45 LPA+ / $50k+ remote from Kanpur. Candidates: Uber L4, Atlassian P40, Amazon SDE 2, Rubrik, Databricks, Broadcom, Rippling, GitLab (remote), Google L4. Write each one\'s cooldown after a fail (usually 6–12 months).'),
     J('pitch', '"Tell me about yourself" in 90 seconds: current work, one result with a number, why you are looking. Say it out loud 3 times'),
     BEHAVIOURAL[0],
     J('project', 'Project deep dive: pick 2 projects from work and be ready for 20 minutes on each: design, trade-offs, what broke, what you would change'),
     BEHAVIOURAL[1],
-    J('referrals', 'Referral list: one person per company (ex-colleague, college senior, 2nd-degree on LinkedIn). Draft a short ask with the job link and resume'),
+    J('referrals', 'Referral list: one person per company (ex-colleague, college senior, 2nd-degree on LinkedIn). Draft the ask, but do not send it yet'),
+    J('lp', 'Amazon Leadership Principles: map your stories to the 16 LPs. Each story should cover 2–3 of them', 'https://www.amazon.jobs/content/en/our-workplace/leadership-principles'),
     J('applog', 'Applications sheet: company, contact, date, stage, next step. Update it on every evening you touch an application'),
     J('comp', 'Pay research: L4 / SDE 2 bands for your city on levels.fyi. Decide your target number and how you will state your current pay', 'https://www.levels.fyi/'),
     J('recruiter', 'Recruiter screen: two-line answers for why you are leaving, notice period, current and expected pay'),
-    J('apply-warm', 'Apply to the warm-up tier: send the referral asks and applications. Interviews take 2–4 weeks to land, so start now'),
+    J('mock-setup', 'Line up mock interviewers: 2–3 peers for weekly swaps, plus one paid mock with someone who interviews at Google or Uber'),
     BEHAVIOURAL[2],
 ]
-JOB_LATE = [J('apply-main', 'Apply to the main tier now. Keep Google for when the gates are met')]
+JOB_LATE = [J('apply-plan', 'Application plan: order, dates and referrer per company. Least-wanted first, Google last, all within 2 weeks so offers overlap'),
+            J('referral-heads-up', 'Tell your referrers you will apply in about 3 weeks, and confirm they can still refer you')]
 JOB_IDLE = 'Applications: follow up on anything waiting (15 min), then one unseen medium in 25 minutes, out loud'
 PHASE2_TOPICS = ['Array', 'String', 'Hash Table', 'Two Pointers', 'Sliding Window', 'Binary Search', 'Stack', 'Heap (Priority Queue)', 'Tree',
                  'Graph', 'Dynamic Programming', 'Backtracking', 'Greedy', 'Trie', 'Union Find']
@@ -167,4 +172,4 @@ GATES = ['Unseen LeetCode mediums solved in about 25 minutes, with no bounds, ed
          'Passed 2 of the last 3 coding mocks',
          'One design mock where you drove requirements, estimates and the deep dive without prompting',
          'Behavioural stories written and practised out loud',
-         'At least one real interview loop done at a warm-up company']
+         'Two mocks with an experienced interviewer (paid, or a senior friend at a target company) that ended in "hire"']
