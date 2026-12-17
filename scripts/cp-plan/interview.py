@@ -124,6 +124,8 @@ HLD = [
     D('hotel', f'Case: hotel reservation (transactions, double booking) · {XU2} ch 7', n=CASE),
     D('payments', f'Case: payment system (idempotency, exactly-once) · {XU2} ch 11', n=CASE),
     D('leaderboard', f'Case: real-time leaderboard · {XU2} ch 10', n=CASE),
+    D('ride', 'Case: ride-hailing matching (driver locations, matching, surge). Asked at Amazon and Uber', n=CASE),
+    D('inventory', 'Case: e-commerce inventory and orders (stock reservation, no overselling, payment timeouts). Asked at Amazon', n=CASE),
 ]
 RG = 'https://refactoring.guru/design-patterns/'
 # LLD: Fridays. Google rarely has an LLD round; this covers class design inside coding rounds and OS concurrency.
@@ -137,9 +139,15 @@ LLD = [
     D('mc-splitwise', 'Machine coding (90 min): Splitwise in C++. Working code, clean classes, a few tests. Uber and Atlassian run rounds like this'),
     D('mc-booking', 'Machine coding (90 min): movie ticket booking with seat locks, so two users cannot book the same seat'),
     D('concurrency-2', 'Concurrency in C++: thread pool, read-write lock, and a rate limiter that is safe across threads. Databricks has a round on this'),
+    D('mc-rules', 'Machine coding (75 min): corporate card rules engine (per-merchant limits, daily caps, rules added at runtime). Asked at Rippling', n='Timer on. It must compile and run with a small main() that exercises it. '),
+    D('conc-drill', 'Concurrency drill (60 min, blank file): bounded blocking queue, then a thread pool on top of it, then a thread-safe parking lot. Asked at Rubrik', n='Timer on. It must compile and run with a small main() that exercises it. '),
+    D('mc-food', 'Machine coding (75 min): food delivery (restaurants, menus, orders, agent assignment). Asked at Rippling and Uber', n='Timer on. It must compile and run with a small main() that exercises it. '),
+    D('mc-kv', 'Machine coding (75 min): in-memory key-value store with TTL and transactions (begin, commit, rollback)', n='Timer on. It must compile and run with a small main() that exercises it. '),
+    D('lld-amazon', 'LLD (60 min): WhatsApp read receipts, then a vending machine. Amazon has rejected candidates on LLD alone', n='Classes, states, APIs, and what changes when a new requirement lands.'),
+    D('mc-cards', 'Machine coding (60 min): poker or Camel Cards hand ranking with clean comparators. Asked at Rippling', n='Timer on. It must compile and run with a small main() that exercises it. '),
 ]
 BEHAVIOURAL = [
-    D('bh-stories', 'Behavioural: write 6–8 stories from work (situation, what you did, result with a number)', n='Cover: a conflict, a mistake, a hard bug, leading without authority, an ambiguous task, helping a teammate.'),
+    D('bh-stories', 'Behavioural: write 8–10 stories from work (situation, what you did, result with a number)', n='Cover: a conflict, a mistake, a hard bug, leading without authority, an ambiguous or changing task, helping a teammate, a deadline you missed or nearly missed. Say what you did, not what the team did. Amazon\'s Bar Raiser reads earlier feedback, so you need enough stories not to repeat one.'),
     D('bh-google', 'Behavioural: Googleyness. Map each story to the questions it answers; practise each out loud in 2 minutes'),
     D('bh-mock', 'Behavioural mock with a friend, or record yourself and watch it back'),
 ]
@@ -160,6 +168,7 @@ JOB = [
     J('applog', 'Applications sheet: company, contact, date, stage, next step. Update it on every evening you touch an application'),
     J('comp', 'Pay research: L4 / SDE 2 bands for your city on levels.fyi. Decide your target number and how you will state your current pay', 'https://www.levels.fyi/'),
     J('recruiter', 'Recruiter screen: two-line answers for why you are leaving, notice period, current and expected pay'),
+    J('atlassian-values', 'Atlassian values: map a story to each of its 5 values for the values round', 'https://www.atlassian.com/company/values'),
     J('mock-setup', 'Line up mock interviewers: 2–3 peers for weekly swaps, plus one paid mock with someone who interviews at Google or Uber'),
     BEHAVIOURAL[2],
 ]

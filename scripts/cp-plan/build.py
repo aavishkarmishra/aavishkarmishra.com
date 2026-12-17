@@ -393,6 +393,9 @@ def reset_plan(wi):
             day = d + dt.timedelta(wd); iso = day.isoformat(); k = p * 5 + wd
             if wd < 5:
                 morning = B(1, '09:00–11:00', 'Interview mode: timed set', timed(iso, [(t[k % len(t)], 'medium', 25), (t[(k + 5) % len(t)], 'medium', 25), (t[(k + 10) % len(t)], 'hard', 45)]))
+                if wd == 3:
+                    # Amazon and Rubrik start with a HackerRank OA; failing it starts the cooldown too.
+                    morning = B(1, '09:00–10:30', 'Online assessment practice', [task(f'oa{iso}', 'OA simulation: 2 unseen problems (medium + hard) in 90 minutes on HackerRank or LeetCode, no peeking. Score it like a judge: all tests pass or it counts as 0', 'https://www.hackerrank.com/dashboard')])
                 if wd == 2: dz = task(f'dmock{iso}', 'Design mock (45 min) with a peer: they pick one of the cases you have done, you drive it')
                 elif hq: dz = dict(hq.pop(0))
                 else: dz = task(f'dredo{iso}', 'Redo a design case you have done, from memory, in 45 minutes. Then compare with the book and note what you missed')
