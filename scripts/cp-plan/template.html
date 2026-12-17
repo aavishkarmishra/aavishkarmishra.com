@@ -68,6 +68,7 @@ details.day > summary::-webkit-details-marker { display: none; }
 .day.today > summary .date::after { content: "today"; font: 600 .6875rem var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--bg); background: var(--accent); padding: .1rem .4rem; border-radius: 3px; margin-left: .5rem; vertical-align: 2px; }
 .day.done .count { color: var(--good); }
 .day.off > summary { opacity: .55; }
+.day.skipped { display: none; }
 .day.off > summary .count::before { content: "off · "; color: var(--muted); }
 .day.off .items, .day.off textarea { opacity: .5; }
 .wsum { font-size: .75rem; color: var(--faint); text-align: right; }
@@ -149,7 +150,7 @@ ul.plain .count { margin-left: .4rem; }
 <div class="wrap">
   <header>
     <h1>Road to Master</h1>
-    <p class="lede">Interview first, then CP. From November: Striver's SDE sheet in the mornings, system design at midday and CP on the same topic in the evening, then three weeks of timed sets and mocks. After that, the road from Pupil to International Master picks up again, one stage at a time, gated by rating.</p>
+    <p class="lede">Interview first, then CP. Reset on Dec 18: a short warm-up, two light weeks while travelling, then from Jan 4 the rest of Striver's SDE sheet in the mornings, system design at 11:00 and job prep in the evening, then three weeks of timed sets, mocks and applications. CP waits until after interviews, apart from the Sunday LeetCode Weekly.</p>
     <p class="live" id="live">Loading rating from Codeforces…</p>
     <p class="live" id="sync">Loading judge sync…</p>
     <div class="stats">
@@ -172,12 +173,14 @@ ul.plain .count { margin-left: .4rem; }
   <section id="view-plan"></section>
   <section id="view-road" hidden>
     <h2>Interview track</h2>
-    <p class="small">Target: Google SWE III (L4). The loop is mostly coding, plus Googleyness, and sometimes one system design round. LLD rarely gets its own round, so it gets Fridays only. DBMS, OS and networks come in where design uses them, not as full courses.</p>
+    <p class="small">Target: Google SWE III (L4), with a few other companies first as warm-ups. The loop is mostly coding, plus Googleyness, and sometimes one system design round. LLD rarely gets its own round, so it gets Fridays only. DBMS, OS and networks come in where design uses them, not as full courses.</p>
     <dl class="sched">
-      <dt>Sheet weeks</dt><dd>Striver's SDE sheet in its order, with the 180 sheet's extra graph, DP, sliding window and binary search problems after the matching section. 25 minutes a problem, approach out loud first. Evenings: a CSES and a Codeforces problem on the same topic.</dd>
-      <dt>Design</dt><dd>12:30–13:30 on weekdays. Fundamentals first (estimates, networking, caching, databases, sharding, consistency, queues), then case studies from Alex Xu's two books. Fridays: OOP, patterns, C++ concurrency, LLD classics.</dd>
-      <dt>Interview mode</dt><dd>Three weeks of unseen timed sets, a coding mock every Saturday, a design mock every Wednesday, behavioural stories on Fridays.</dd>
-      <dt>Off days</dt><dd>Festivals, the wedding, travel: mark the day off and the plan moves back. Nothing gets lighter.</dd>
+      <dt>Reset</dt><dd>Dec 18–22: re-solve what you already did, under time. Dec 23–Jan 3: travel, so one design reading and one re-solve a day. The core block starts Mon Jan 4.</dd>
+      <dt>Sheet weeks</dt><dd>The rest of Striver's SDE sheet in its order, plus the 180 sheet's extra problems after the matching section. Two hours a morning, 25 minutes a problem, approach out loud first. Saturday: a timed set in the first two weeks, then a coding or design mock, alternating.</dd>
+      <dt>Job prep</dt><dd>One hour on weekday evenings: resume, LinkedIn, an 8–10 company list in three tiers, referrals, behavioural stories, project deep dives, pay research. Warm-up companies get applications in mid-January, so real interviews start before Google. The main tier waits for interview mode.</dd>
+      <dt>Design</dt><dd>11:00–12:00 on weekdays. Fundamentals first (estimates, networking, caching, databases, sharding, consistency, queues), then case studies from Alex Xu's two books. Fridays: OOP, patterns, C++ concurrency, LLD classics.</dd>
+      <dt>Interview mode</dt><dd>Three weeks of unseen timed sets, a coding mock every Saturday, a design mock every Wednesday, and applications in the evening.</dd>
+      <dt>Off days</dt><dd>Festivals, illness, travel days with no time at all: mark the day off and the plan moves back.</dd>
     </dl>
     <h3>Gates before asking for a referral</h3>
     <ul class="plain" id="gates"></ul>
@@ -204,18 +207,17 @@ ul.plain .count { margin-left: .4rem; }
   <section id="view-rules" hidden>
     <h2>Weekday, interview weeks</h2>
     <dl class="sched">
-      <dt>09:00–12:00</dt><dd>DSA sheet: today's list, 25 minutes each with a break at 10:30. Say the approach and complexity out loud before you code. Solved it before? Re-solve in 10 minutes.</dd>
-      <dt>12:00–12:30</dt><dd>Lunch</dd>
-      <dt>12:30–13:30</dt><dd>Design: one topic or case. For a case, 30 minutes on paper before you read.</dd>
+      <dt>09:00–11:00</dt><dd>DSA sheet: today's list, 25 minutes each. Say the approach and complexity out loud before you code. Solved it before? Re-solve in 10 minutes.</dd>
+      <dt>11:00–12:00</dt><dd>Design: one topic or case. For a case, 30 minutes on paper before you read.</dd>
+      <dt>12:00–13:30</dt><dd>Lunch, rest</dd>
       <dt>13:30–14:00</dt><dd>LeetCode daily question, then work</dd>
       <dt>14:00–19:30</dt><dd>Work, then the 19:30 meeting</dd>
-      <dt>20:00–22:00</dt><dd>CP on the morning's topic: one CSES, one Codeforces problem. On round days, the live round instead.</dd>
+      <dt>20:00–21:00</dt><dd>Job prep: today's item. Then stop.</dd>
       <dt>22:00</dt><dd>Log line, wind down</dd>
     </dl>
     <h2>Weekend, interview weeks</h2>
     <dl class="sched">
-      <dt>Sat 09:00</dt><dd>Virtual Div 2, then re-solve three sheet problems from 1–2 weeks back. In interview mode: a coding mock instead of the virtual.</dd>
-      <dt>Sat 17:30</dt><dd>AtCoder ABC, live</dd>
+      <dt>Sat 09:00</dt><dd>Timed set (first two weeks), then a coding or design mock, alternating. Then re-solve three sheet problems from 1–2 weeks back.</dd>
       <dt>Sun 08:00</dt><dd>LeetCode Weekly, live</dd>
       <dt>Sun 09:30</dt><dd>Catch-up: finish the week's unticked items, or start Monday's list. Afternoon off.</dd>
     </dl>
@@ -329,13 +331,17 @@ const monthName = m => new Date(m + '-15').toLocaleDateString('en-GB', { month: 
 // Weekday content shifts forward over off days. A weekend day shows the Sat/Sun plan of the week the weekdays
 // have reached, so Saturday and Sunday never swap; an off weekend day only skips its plan. Fixed blocks stay on their date.
 function schedule() {
-  const queue = [], weekend = {}, used = new Set();
-  DATA.days.forEach(d => { if (!d.content) return; if (d.cls === 'wd') queue.push(d.content); else weekend[`${d.content.week}:${d.dow}`] = d.content; });
-  let idx = 0, week = null;
+  // Plans before the reset date only fill days before it, so old off days never push into the new plan.
+  const queues = [[], []], idx = [0, 0], weekend = {}, used = new Set();
+  const part = d => DATA.reset && d.date >= DATA.reset ? 1 : 0;
+  DATA.days.forEach(d => { if (!d.content) return; if (d.cls === 'wd') queues[part(d)].push(d.content); else weekend[`${d.content.week}:${d.dow}`] = d.content; });
+  let week = null, lastPart = 0;
   return DATA.days.map(d => {
     let content = null;
+    const q = part(d);
+    if (q !== lastPart) { week = null; lastPart = q; }
     if (off[d.date]) content = null;
-    else if (d.cls === 'wd') { content = queue[idx++] || null; if (content) week = content.week; }
+    else if (d.cls === 'wd') { content = queues[q][idx[q]++] || null; if (content) week = content.week; }
     else {
       const key = `${week ?? (d.content && d.content.week)}:${d.dow}`;
       if (weekend[key] && !used.has(key)) { content = weekend[key]; used.add(key); }
@@ -512,7 +518,10 @@ function refresh() {
     det.classList.toggle('off', isOff);
     const we = det.dataset.cls === 'we';
     det.querySelector('.offbtn').textContent = isOff ? (we ? 'Off day. Undo' : 'Off day. Undo (pulls the plan back a day)') : (we ? "Mark as off day (skips this day's plan)" : 'Mark as off day (pushes the plan back a day)');
-    if (!isOff) { all += ks.length; got += n; }
+    // Untouched days before the reset are hidden and left out of every count; nothing shifts.
+    const skip = !!DATA.reset && det.dataset.date < DATA.reset && det.dataset.date < today && !isOff && n === 0;
+    det.classList.toggle('skipped', skip);
+    if (!isOff && !skip) { all += ks.length; got += n; }
     det.querySelector('.count').textContent = `${n}/${ks.length}`;
     det.classList.toggle('done', n === ks.length);
   });
@@ -522,15 +531,19 @@ function refresh() {
     w.textContent = scheduled[li.dataset.k] || '';
   });
   document.querySelectorAll('.wsum').forEach(s => {
-    const ds = [...document.querySelectorAll(`details.day[data-week="${s.dataset.week}"]`)];
+    const ds = [...document.querySelectorAll(`details.day[data-week="${s.dataset.week}"]:not(.skipped)`)];
+    for (let x = s.closest('.week-head'); x && !(x.matches('details.day, .week-head') && x !== s.closest('.week-head')); x = x.nextElementSibling)
+      if (!x.matches('details.day')) x.hidden = !ds.length;
+    if (!ds.length) return;
     const solved = ds.reduce((a, d) => a + [...d.querySelectorAll('li[data-k]')].filter(li => PROBLEM.test(li.dataset.k) && isDone(li.dataset.k)).length, 0);
     const doneDays = ds.filter(d => d.classList.contains('done')).length;
     s.textContent = `${ds[0].querySelector('.date').firstChild.textContent} – ${ds.at(-1).querySelector('.date').firstChild.textContent} · ${solved} solved · ${doneDays}/${ds.length} days`;
   });
   document.querySelectorAll('details.month').forEach(m => {
-    const ds = [...m.querySelectorAll('details.day')];
+    const skipN = m.querySelectorAll('details.day.skipped').length;
+    const ds = [...m.querySelectorAll('details.day:not(.skipped)')];
     const offN = ds.filter(d => d.classList.contains('off')).length;
-    m.querySelector(':scope > summary .count').textContent = `${ds.filter(d => d.classList.contains('done')).length}/${ds.length - offN} days` + (offN ? `, ${offN} off` : '');
+    m.querySelector(':scope > summary .count').textContent = `${ds.filter(d => d.classList.contains('done')).length}/${ds.length - offN} days` + (offN ? `, ${offN} off` : '') + (skipN ? `, ${skipN} skipped` : '');
   });
   DATA.cses.forEach((s, ci) => {
     const txt = `${s.tasks.filter(([id]) => isDone('cses' + id)).length}/${s.tasks.length}`;
@@ -555,7 +568,7 @@ function refresh() {
   const byDate = Object.fromEntries([...document.querySelectorAll('details.day')].map(d => [d.dataset.date, d]));
   const dates = Object.keys(byDate).filter(d => d <= today).sort().reverse();
   for (const d of dates) {
-    if (off[d]) continue;
+    if (off[d] || byDate[d].classList.contains('skipped')) continue;
     const any = [...byDate[d].querySelectorAll('li[data-k]')].some(li => isDone(li.dataset.k));
     if (any) streak++; else if (d !== today) break;
   }

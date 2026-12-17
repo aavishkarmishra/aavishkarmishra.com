@@ -140,9 +140,31 @@ BEHAVIOURAL = [
     D('bh-google', 'Behavioural: Googleyness. Map each story to the questions it answers; practise each out loud in 2 minutes'),
     D('bh-mock', 'Behavioural mock with a friend, or record yourself and watch it back'),
 ]
+J = lambda slug, t, u=None, n=None: {'k': 'job:' + slug, 't': t, **({'u': u} if u else {}), **({'n': n} if n else {})}
+# Job prep, one item per evening, in this order. Applying to the main tier waits for interview mode (JOB_LATE).
+JOB = [
+    J('resume', 'Resume: rewrite every bullet as "did X, measured by Y, by doing Z". One page, C++ and backend first', n='Lead with numbers from work: latency, cost, users, incidents. Cut what does not help an L4 / SDE 2 application.'),
+    J('resume-review', 'Resume: send it to 2 people for review, one of them at a company you want'),
+    J('linkedin', 'LinkedIn: match the headline and experience to the resume. Open to work, visible to recruiters only'),
+    J('companies', 'Company list: 8–10 targets in 3 tiers. Note each loop: rounds, design or not, LLD or not',
+      n='Warm-ups to interview at first (for example Microsoft, Amazon, Uber, Atlassian, Salesforce). A main tier you would happily join. Google last, once the gates are met.'),
+    J('pitch', '"Tell me about yourself" in 90 seconds: current work, one result with a number, why you are looking. Say it out loud 3 times'),
+    BEHAVIOURAL[0],
+    J('project', 'Project deep dive: pick 2 projects from work and be ready for 20 minutes on each: design, trade-offs, what broke, what you would change'),
+    BEHAVIOURAL[1],
+    J('referrals', 'Referral list: one person per company (ex-colleague, college senior, 2nd-degree on LinkedIn). Draft a short ask with the job link and resume'),
+    J('applog', 'Applications sheet: company, contact, date, stage, next step. Update it on every evening you touch an application'),
+    J('comp', 'Pay research: L4 / SDE 2 bands for your city on levels.fyi. Decide your target number and how you will state your current pay', 'https://www.levels.fyi/'),
+    J('recruiter', 'Recruiter screen: two-line answers for why you are leaving, notice period, current and expected pay'),
+    J('apply-warm', 'Apply to the warm-up tier: send the referral asks and applications. Interviews take 2–4 weeks to land, so start now'),
+    BEHAVIOURAL[2],
+]
+JOB_LATE = [J('apply-main', 'Apply to the main tier now. Keep Google for when the gates are met')]
+JOB_IDLE = 'Applications: follow up on anything waiting (15 min), then one unseen medium in 25 minutes, out loud'
 PHASE2_TOPICS = ['Array', 'String', 'Hash Table', 'Two Pointers', 'Sliding Window', 'Binary Search', 'Stack', 'Heap (Priority Queue)', 'Tree',
                  'Graph', 'Dynamic Programming', 'Backtracking', 'Greedy', 'Trie', 'Union Find']
 GATES = ['Unseen LeetCode mediums solved in about 25 minutes, with no bounds, edge-case or code-vs-idea slips, 5 in a row',
          'Passed 2 of the last 3 coding mocks',
          'One design mock where you drove requirements, estimates and the deep dive without prompting',
-         'Behavioural stories written and practised out loud']
+         'Behavioural stories written and practised out loud',
+         'At least one real interview loop done at a warm-up company']

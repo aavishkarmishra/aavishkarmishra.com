@@ -65,6 +65,8 @@ def abc_item(d):
 
 OCT6_LC = ['find-first-and-last-position-of-element-in-sorted-array', 'search-insert-position', 'first-bad-version', 'valid-perfect-square', 'find-peak-element']
 PRE = {'cses1617', 'cses1618', 'cses1754', 'cses1072', 'cses1092'} | {'lcp:' + s for s in OCT6_LC}
+# Read on their own before the reset: Alex Xu vol 1, ch 1–2.
+PRE |= {'dz:scale'}
 # Extra blocks on a date: work done off-plan, and problems that fill a pattern gap (see pat in curriculum.py).
 EXTRA = {'2026-10-06': (5, 'Off plan', 'Binary search practice, done', [task('lcp:' + s, 'LeetCode · ' + s.replace('-', ' ').capitalize(), f'https://leetcode.com/problems/{s}/') for s in OCT6_LC]),
          '2026-10-09': (5, 'Any free slot', 'Pattern gap: binary search on the answer', [cses(1620), cses(1085)]),
@@ -111,7 +113,8 @@ def refresh(wi, iso):
 B = lambda o, time, label, items: {'o': o, 'time': time, 'label': label, 'items': items}
 weeks = []
 LCW = lambda d: B(1, '08:00–09:30', 'LeetCode Weekly', [task(f'lcw{d}', 'LeetCode Weekly Contest, live', 'https://leetcode.com/contest/')])
-def cp_week(wi, w):
+def cp_week(wi, w, base=None):
+    base = base or START + dt.timedelta(wi * 7)
     weeks.append({'name': w['name'], 'stage': w['stage'], 'note': w['note'], 'ac': w['ac'], 'pat': w['pat']})
     lo, hi, tags = w['cf']
     ft, ftags, flo, fhi, ftarget = w['flt']
@@ -120,11 +123,11 @@ def cp_week(wi, w):
     speed = w['name'].startswith('Speed week')
     cs = [i for i in w['cses'] if f'cses{i}' not in PRE | PINNED_KEYS | GAP_KEYS | cses_taken]; rd = w['rd']
     # Spread the week's CSES over its weekdays that aren't pinned, at most 3 a day.
-    free = [wd for wd in range(5) if (START + dt.timedelta(wi * 7 + wd)).isoformat() not in BASE_PIN]
+    free = [wd for wd in range(5) if (base + dt.timedelta(wd)).isoformat() not in BASE_PIN]
     per = -(-len(cs) // len(free)) if cs else 0
     chunk = {wd: cs[j * per:(j + 1) * per][:3] for j, wd in enumerate(free)}
     for wd in range(7):
-        d = START + dt.timedelta(wi * 7 + wd); iso = d.isoformat()
+        d = base + dt.timedelta(wd); iso = d.isoformat()
         # content: weekday plans shift over off days, weekend plans follow their week. fixed: stays on its date.
         if wd < 5:
             today_cs = chunk.get(wd, [])
@@ -277,21 +280,155 @@ def iv_week(wi, last):
     filters.append(None)
     return phase
 
+# ---- Reset (Dec 18): warm-up, two light travel weeks, then the core block from Jan 4, then interview mode ----
+# Weekday plans before RESET only fill weekdays before RESET on the page, so old off days never push into the new plan.
+RESET, CORE = dt.date(2026, 12, 18), dt.date(2027, 1, 4)
+JUDGE = {'lcp:' + s for s in json.load(open(pathlib.Path(__file__).resolve().parents[2] / 'public' / 'cp' / 'progress.json')).get('lcAc', [])}
+def fixed_for(d, contest):
+    iso, wd = d.isoformat(), d.weekday()
+    f = [B(3, '13:30–14:00' if wd < 5 else 'After lunch', 'LeetCode', [LC(iso)])]
+    if wd == 6:
+        if contest: f.append(LCW(iso))
+        f.append(B(6, 'Afternoon', 'Rest', [task(f'rest{iso}', 'Take the afternoon off. Rest is part of the plan')]))
+        if d.month != (d + dt.timedelta(7)).month:
+            f.append(B(5, 'Evening', 'Month retro', [task(f'retro{iso}', 'Count sheet problems, design topics, mocks and applications this month. Read the log. Name the 2 topics you missed most')]))
+    f.append(B(7 if wd == 6 else 6, '22:00', 'Wind down', [LOG(iso)]))
+    return f
+def reset_plan(wi):
+    todo = [x for x in SHEET if x['k'] not in JUDGE]
+    redo = [x for x in SHEET if x['k'] in JUDGE]
+    hq = [x for x in IV.HLD if x['k'] != 'dz:scale']
+    lq, jq, late = list(IV.LLD), list(IV.JOB), list(IV.JOB_LATE)
+    sheet_on = []
+    def job(iso):
+        if jq: return dict(jq.pop(0))
+        return task(f'jf{iso}', IV.JOB_IDLE)
+    def ev(iso): return B(4, '20:00–21:00', 'Job prep', [job(iso)])
+    def rv(iso, x, n=None): return task(f'rv{iso}:{x["k"]}', 'Re-solve from a blank file · ' + x['t'], x['u'], n)
+    def timed(iso, kinds):
+        out = []
+        for j, (top, lvl, m) in enumerate(kinds):
+            out.append(task(f'tm{iso}{"abc"[j]}', f'Unseen {lvl} · {top} · {m} min', 'https://leetcode.com/problemset/', TIMED_NOTE if j == 0 else None))
+        return out
+    def week(name, note, stage='interview'):
+        weeks.append({'name': name, 'stage': stage, 'ac': None, 'pat': [], 'note': note}); filters.append(None)
+
+    # Warm-up: Fri Dec 18 – Tue Dec 22.
+    for d in (RESET + dt.timedelta(i) for i in range(5)):
+        iso, wd = d.isoformat(), d.weekday()
+        if wd < 5:
+            picks = [redo.pop(0) for _ in range(3) if redo]
+            content = [B(1, '09:00–11:00', 'Restart: re-solve', [rv(iso, x, '25 min each, approach and complexity out loud first.' if j == 0 else None) for j, x in enumerate(picks)]),
+                       B(2, '11:00–12:00', 'Design', [dict(hq.pop(0))]), ev(iso)]
+        elif wd == 5:
+            content = [B(1, '09:00–10:30', 'Timed set', timed(iso, [('Array', 'medium', 25), ('Linked List', 'medium', 25)])), ev(iso)]
+        else:
+            content = [B(2, '09:30–11:00', 'Plan', [task(f'plan{iso}', 'Read the reset plan: Routine and Roadmap tabs, and the next three weeks here'),
+                                                    task(f'cu{iso}', 'Finish anything unticked from Friday and Saturday')])]
+        add_day(d, wi, fixed_for(d, True), content)
+    week('Restart · warm-up', 'Re-solve what you already did, under time. Design at 11:00. Evenings: job prep.')
+    wi += 1
+
+    # Light weeks while travelling: Wed Dec 23 – Sun Jan 3.
+    LIGHT = 'Travel days: one reading and one problem. Skip the problem if the day is full; mark the day off if you can do neither.'
+    for lo, hi in ((dt.date(2026, 12, 23), dt.date(2026, 12, 27)), (dt.date(2026, 12, 28), dt.date(2027, 1, 3))):
+        for d in (lo + dt.timedelta(i) for i in range((hi - lo).days + 1)):
+            iso, wd = d.isoformat(), d.weekday()
+            if wd < 5:
+                items = [dict(hq.pop(0))] + ([rv(iso, redo.pop(0))] if redo else [])
+                items[0]['n'] = ' '.join(filter(None, [items[0].get('n'), LIGHT]))
+                content = [B(1, 'Any time, 1 hour', 'Light: design reading', items)]
+            else:
+                content = [B(1, 'Any time, 1 hour', 'Light: job prep', [job(iso)])]
+            add_day(d, wi, fixed_for(d, False), content)
+        week('Light week · travel', 'One design reading and one re-solve a day. Weekends: one job prep item.')
+        wi += 1
+
+    # Core: the sheet in the mornings until it is done.
+    d, c = CORE, 0
+    while todo:
+        tops = []
+        for wd in range(7):
+            day = d + dt.timedelta(wd); iso = day.isoformat()
+            if wd < 5:
+                chunk, mins = [], 0
+                while todo and (not chunk or mins + todo[0]['min'] <= 120):
+                    x = todo.pop(0); mins += x['min']; chunk.append(x)
+                if chunk:
+                    top = Counter(x['topic'] for x in chunk).most_common(1)[0][0]
+                    tops += [t for t in dict.fromkeys(x['topic'] for x in chunk) if t not in tops]
+                    sheet_on.extend((day, x) for x in chunk)
+                    items = [task(x['k'], x['t'], x['u'], x.get('n')) for x in chunk]
+                    items[0]['n'] = ' '.join(filter(None, [items[0].get('n'), '25 min each, approach and complexity out loud first. Solved it before? Re-solve in 10 minutes.']))
+                    morning = B(1, '09:00–11:00', f'DSA sheet · {IV.short(top)}', items)
+                else:
+                    morning = B(1, '09:00–11:00', 'Timed set', timed(iso, [('any topic from the sheet', 'medium', 25), ('any topic from the sheet', 'medium', 25), ('any topic from the sheet', 'hard', 45)]))
+                q = (lq if wd == 4 else hq) or hq or lq
+                dz = dict(q.pop(0)) if q else task(f'dredo{iso}', 'Redo a design case you have done, from memory, in 45 minutes. Then compare with the book and note what you missed')
+                content = [morning, B(2, '11:00–12:00', 'Design', [dz]), ev(iso)]
+            elif wd == 5:
+                old = [x for od, x in sheet_on if 6 <= (day - od).days <= 13 and x['k'] not in refreshed]
+                picks = sorted(old, key=lambda x: -x['min'])[:3]
+                refreshed.update(x['k'] for x in picks)
+                if c < 2:
+                    first = B(1, '09:00–10:30', 'Timed set', timed(iso, [('a topic from this week', 'medium', 25), ('a topic from last week', 'medium', 25)]))
+                elif c % 2 == 0:
+                    first = B(1, '09:00–10:00', 'Mock coding interview', [task(f'mock{iso}', 'Mock coding interview (45 min + feedback) with a peer or on a mock platform. Two problems, talk the whole time')])
+                else:
+                    first = B(1, '09:00–10:00', 'Design mock', [task(f'dmock{iso}', 'Design mock (45 min) with a peer: they pick one of the cases you have done, you drive it')])
+                content = [first, B(2, '10:45–12:00', 'Re-solve', [rv(iso, x, 'Under 15 minutes means the pattern stuck.') for x in picks] + [task(f'plan{iso}', 'Read next week in this tracker')])]
+            else:
+                content = [B(2, '09:30–12:00', 'Catch-up', [task(f'cu{iso}', "Finish this week's unticked sheet, design and job items. All done? Start Monday's list. Ticks carry over"),
+                                                            task(f'ups{iso}', 'Upsolve the LeetCode Weekly')])]
+            add_day(day, wi, fixed_for(day, True), content)
+        week('Interview · ' + ', '.join(IV.short(t) for t in tops[:3]) + (' …' if len(tops) > 3 else ''),
+             'Mornings: sheet, 2 hours. 11:00: design. Evenings: job prep, 1 hour. Saturday: timed set or mock. Sunday: LeetCode Weekly and catch-up.')
+        wi += 1; c += 1; d += dt.timedelta(7)
+
+    # Interview mode: timed sets, mocks, applications. Gates on the last Sunday.
+    t = IV.PHASE2_TOPICS
+    for p in range(PHASE2_WEEKS):
+        for wd in range(7):
+            day = d + dt.timedelta(wd); iso = day.isoformat(); k = p * 5 + wd
+            if wd < 5:
+                morning = B(1, '09:00–11:00', 'Interview mode: timed set', timed(iso, [(t[k % len(t)], 'medium', 25), (t[(k + 5) % len(t)], 'medium', 25), (t[(k + 10) % len(t)], 'hard', 45)]))
+                if wd == 2: dz = task(f'dmock{iso}', 'Design mock (45 min) with a peer: they pick one of the cases you have done, you drive it')
+                elif hq: dz = dict(hq.pop(0))
+                else: dz = task(f'dredo{iso}', 'Redo a design case you have done, from memory, in 45 minutes. Then compare with the book and note what you missed')
+                evening = B(4, '20:00–21:00', 'Job prep', [dict(late.pop(0)) if late else job(iso)])
+                content = [morning, B(2, '11:00–12:00', 'Design', [dz]), evening]
+            elif wd == 5:
+                old = [x for od, x in sheet_on if x['k'] not in refreshed]
+                picks = sorted(old, key=lambda x: -x['min'])[:2]
+                refreshed.update(x['k'] for x in picks)
+                content = [B(1, '09:00–10:00', 'Mock coding interview', [task(f'mock{iso}', 'Mock coding interview (45 min + feedback) with a peer or on a mock platform. Two problems, talk the whole time')]),
+                           B(2, '10:15–11:30', 'Re-solve', [rv(iso, x, 'Under 15 minutes means the pattern stuck.') for x in picks] + [task(f'plan{iso}', 'Read next week in this tracker')])]
+            else:
+                content = [B(2, '09:30–12:00', 'Catch-up', [task(f'cu{iso}', "Finish this week's unticked items, and prepare for any interviews coming up"), task(f'ups{iso}', 'Upsolve the LeetCode Weekly')])]
+                if p == PHASE2_WEEKS - 1:
+                    content.append(B(3, '12:00–12:30', 'Readiness gates', [task(f'gate{iso}_{i}', g) for i, g in enumerate(IV.GATES)] +
+                                     [task(f'gate{iso}_ask', 'All met: ask for the Google referral. Not yet: keep interviewing at the other companies and ask for another interview week here')]))
+            add_day(day, wi, fixed_for(day, True), content)
+        week('Interview mode: timed sets, mocks, applications', 'Mornings: unseen timed problems. Mocks on Wednesday (design) and Saturday (coding). Evenings: applications.')
+        wi += 1; d += dt.timedelta(7)
+    return wi, d
+
 for wi in range(5):
     cp_week(wi, WEEKS[wi])
 cses_taken |= {k for k in FROZEN | PRE | GAP_KEYS if k.startswith('cses')}
 for k in FROZEN:
     if re.match(r'cf\d', k): used.add((int(re.match(r'cf(\d+)', k).group(1)), re.match(r'cf\d+(\w+)', k).group(1)))
-wi, p2 = 5, 0
-while sheet_q or p2 < PHASE2_WEEKS:
-    if not sheet_q: p2 += 1
-    iv_week(wi, not sheet_q and p2 == PHASE2_WEEKS); wi += 1
+# Weeks 6–12 as first published; everything from RESET is replaced by the reset plan below.
+for wi in range(5, 12):
+    iv_week(wi, False)
+days[:] = [d for d in days if d['date'] < RESET.isoformat()]
+wi, base = reset_plan(12)
 IV_WEEKS = (5, wi)
 for w in WEEKS[5:]:
-    cp_week(wi, w); wi += 1
+    cp_week(wi, w, base); wi += 1; base += dt.timedelta(7)
 # Buffer dates with only fixed blocks, so content pushed back by off days still has somewhere to land.
 for i in range(60):
-    d = START + dt.timedelta(len(weeks) * 7 + i); iso = d.isoformat(); wd = d.weekday()
+    d = base + dt.timedelta(i); iso = d.isoformat(); wd = d.weekday()
     fixed = [B(3, '13:30–14:00' if wd < 5 else 'After lunch', 'LeetCode', [LC(iso)])]
     if wd == 5: fixed.append(B(4, '17:30–19:10', 'AtCoder', [abc_item(d)]))
     fixed.append(B(6, '22:00', 'Wind down', [LOG(iso)]))
@@ -310,7 +447,7 @@ def tech(i):
 for d in days:
     for blk in d['fixed'] + (d['content']['blocks'] if d['content'] else []):
         for i in blk['items']: tech(i)
-data = {'stages': STAGES, 'rules': RULES, 'weeks': weeks, 'days': days, 'filters': filters, 'cses': CS,
+data = {'reset': RESET.isoformat(), 'stages': STAGES, 'rules': RULES, 'weeks': weeks, 'days': days, 'filters': filters, 'cses': CS,
         'preDone': sorted(PRE), 'sheet': [x['k'] for x in SHEET], 'gates': IV.GATES}
 html = open('template.html').read().replace('/*DATA*/null', json.dumps(data, ensure_ascii=False))
 open(pathlib.Path(__file__).resolve().parents[2] / 'public' / 'cp' / 'index.html', 'w').write(html)
