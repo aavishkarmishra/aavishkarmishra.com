@@ -150,7 +150,7 @@ ul.plain .count { margin-left: .4rem; }
 <div class="wrap">
   <header>
     <h1>Road to Master</h1>
-    <p class="lede">Interview first, then CP. Reset on Dec 18: a short warm-up, two light weeks while travelling, then from Jan 4 the rest of Striver's SDE sheet in the mornings, system design at 11:00 and job prep in the evening, then three weeks of timed sets, mocks and applications. CP waits until after interviews, apart from the Sunday LeetCode Weekly.</p>
+    <p class="lede">Interview first, then CP. Fresh start on Dec 18: Striver's SDE sheet from problem 1, two light weeks while travelling, then from Jan 4 the rest of the sheet in the mornings, system design at 11:00 and job prep in the evening, then three weeks of timed sets, mocks and applications. CP waits until after interviews, apart from the Sunday LeetCode Weekly.</p>
     <p class="live" id="live">Loading rating from Codeforces…</p>
     <p class="live" id="sync">Loading judge sync…</p>
     <div class="stats">
@@ -175,8 +175,8 @@ ul.plain .count { margin-left: .4rem; }
     <h2>Interview track</h2>
     <p class="small">Target: Google SWE III (L4), with a few other companies first as warm-ups. The loop is mostly coding, plus Googleyness, and sometimes one system design round. LLD rarely gets its own round, so it gets Fridays only. DBMS, OS and networks come in where design uses them, not as full courses.</p>
     <dl class="sched">
-      <dt>Reset</dt><dd>Dec 18–22: re-solve what you already did, under time. Dec 23–Jan 3: travel, so one design reading and one re-solve a day. The core block starts Mon Jan 4.</dd>
-      <dt>Sheet weeks</dt><dd>The rest of Striver's SDE sheet in its order, plus the 180 sheet's extra problems after the matching section. Two hours a morning, 25 minutes a problem, approach out loud first. Saturday: a timed set in the first two weeks, then a coding or design mock, alternating.</dd>
+      <dt>Fresh start</dt><dd>Dec 18: the sheet starts again from problem 1, and only solves from Dec 18 count. Dec 23–Jan 3: travel, so one design reading and the next sheet problem a day. Full pace from Mon Jan 4.</dd>
+      <dt>Sheet weeks</dt><dd>Striver's SDE sheet in its order, plus the 180 sheet's extra problems after the matching section. Two hours a morning, 25 minutes a problem, approach out loud first. Saturday: a timed set in the first two weeks, then a coding or design mock, alternating.</dd>
       <dt>Job prep</dt><dd>One hour on weekday evenings: resume, LinkedIn, an 8–10 company list in three tiers, referrals, behavioural stories, project deep dives, pay research. Warm-up companies get applications in mid-January, so real interviews start before Google. The main tier waits for interview mode.</dd>
       <dt>Design</dt><dd>11:00–12:00 on weekdays. Fundamentals first (estimates, networking, caching, databases, sharding, consistency, queues), then case studies from Alex Xu's two books. Fridays: OOP, patterns, C++ concurrency, LLD classics.</dd>
       <dt>Interview mode</dt><dd>Three weeks of unseen timed sets, a coding mock every Saturday, a design mock every Wednesday, and applications in the evening.</dd>
@@ -280,8 +280,12 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)) || null; } 
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 let done = load(KEY);
 if (!done) done = {};
-DATA.preDone.forEach(k => done[k] = true); save(KEY, done);
+DATA.preDone.forEach(k => done[k] = true);
+// Fresh start at the reset: clear old ticks on sheet problems once, so every one is solved again.
+if (DATA.reset && !load('cp-fresh-' + DATA.reset)) { DATA.sheet.forEach(k => delete done[k]); save('cp-fresh-' + DATA.reset, true); }
+save(KEY, done);
 const logs = load(LOGKEY) || {};
+const RESET_MS = DATA.reset ? new Date(DATA.reset + 'T00:00:00+05:30').getTime() : 0;
 const OFFKEY = 'cp-oct-2026-off', HELPKEY = 'cp-oct-2026-help';
 const help = load(HELPKEY) || {};
 let off = load(OFFKEY) || {};
@@ -621,7 +625,7 @@ const withTimeout = (url, ms = 8000) => { const c = new AbortController(); setTi
     withTimeout(`https://kenkoooo.com/atcoder/atcoder-api/v3/user/submissions?user=aavishkarmishra&from_second=${since}`),
   ]);
   const p = file.status === 'fulfilled' ? file.value : null;
-  if (p) [...p.cf, ...p.ac, ...p.lcDays.map(d => 'lc' + d), ...(p.lcAc || []).map(s => 'lcp:' + s)].forEach(k => auto[k] = true);
+  if (p) [...p.cf, ...p.ac, ...p.lcDays.map(d => 'lc' + d), ...(p.lcAc || []).filter(s => !DATA.reset || ((p.lcAcAt || {})[s] || 0) * 1000 >= RESET_MS).map(s => 'lcp:' + s)].forEach(k => auto[k] = true);
   const liveCf = cf.status === 'fulfilled' && cf.value.status === 'OK';
   if (liveCf) cf.value.result.forEach(s => { if (s.verdict === 'OK' && s.problem.contestId) auto[`cf${s.problem.contestId}${s.problem.index}`] = true; });
   const liveAc = ac.status === 'fulfilled' && Array.isArray(ac.value);

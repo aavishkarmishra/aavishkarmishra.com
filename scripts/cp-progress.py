@@ -46,9 +46,13 @@ try:
     out['lcDays'] = sorted(days)
     # Slugs accumulate the same way; the page ticks lcp:<slug> items (Striver sheet, LeetCode practice) from them.
     out['lcAc'] = sorted(set(prev.get('lcAc', [])) | {s['titleSlug'] for s in d['recentAcSubmissionList']})
+    # Latest AC time per slug, so the page can ignore solves from before its reset date.
+    at = dict(prev.get('lcAcAt', {}))
+    for x in d['recentAcSubmissionList']: at[x['titleSlug']] = max(at.get(x['titleSlug'], 0), int(x['timestamp']))
+    out['lcAcAt'] = dict(sorted(at.items()))
     out['lcTotal'] = next(x['count'] for x in d['matchedUser']['submitStatsGlobal']['acSubmissionNum'] if x['difficulty'] == 'All')
 except Exception as e:
-    print('leetcode failed:', e, file=sys.stderr); ok = False; out['lcDays'] = prev.get('lcDays', []); out['lcTotal'] = prev.get('lcTotal'); out['lcAc'] = prev.get('lcAc', [])
+    print('leetcode failed:', e, file=sys.stderr); ok = False; out['lcDays'] = prev.get('lcDays', []); out['lcTotal'] = prev.get('lcTotal'); out['lcAc'] = prev.get('lcAc', []); out['lcAcAt'] = prev.get('lcAcAt', {})
 
 OUT.write_text(json.dumps(out, indent=0) + '\n')
 print(f"cf {len(out['cf'])}, atcoder {len(out['ac'])}, leetcode days {len(out['lcDays'])}, total {out.get('lcTotal')}")

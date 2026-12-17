@@ -283,7 +283,6 @@ def iv_week(wi, last):
 # ---- Reset (Dec 18): warm-up, two light travel weeks, then the core block from Jan 4, then interview mode ----
 # Weekday plans before RESET only fill weekdays before RESET on the page, so old off days never push into the new plan.
 RESET, CORE = dt.date(2026, 12, 18), dt.date(2027, 1, 4)
-JUDGE = {'lcp:' + s for s in json.load(open(pathlib.Path(__file__).resolve().parents[2] / 'public' / 'cp' / 'progress.json')).get('lcAc', [])}
 def fixed_for(d, contest):
     iso, wd = d.isoformat(), d.weekday()
     f = [B(3, '13:30–14:00' if wd < 5 else 'After lunch', 'LeetCode', [LC(iso)])]
@@ -295,11 +294,19 @@ def fixed_for(d, contest):
     f.append(B(7 if wd == 6 else 6, '22:00', 'Wind down', [LOG(iso)]))
     return f
 def reset_plan(wi):
-    todo = [x for x in SHEET if x['k'] not in JUDGE]
-    redo = [x for x in SHEET if x['k'] in JUDGE]
+    # Fresh start: the whole sheet from problem 1, solved-before or not.
+    todo = list(SHEET)
     hq = [x for x in IV.HLD if x['k'] != 'dz:scale']
     lq, jq, late = list(IV.LLD), list(IV.JOB), list(IV.JOB_LATE)
     sheet_on = []
+    def sheet_day(day, budget=120):
+        chunk, mins = [], 0
+        while todo and (not chunk or mins + todo[0]['min'] <= budget):
+            x = todo.pop(0); mins += x['min']; chunk.append(x)
+        sheet_on.extend((day, x) for x in chunk)
+        items = [task(x['k'], x['t'], x['u'], x.get('n')) for x in chunk]
+        if items: items[0]['n'] = ' '.join(filter(None, [items[0].get('n'), '25 min each, approach and complexity out loud first.']))
+        return chunk, items
     def job(iso):
         if jq: return dict(jq.pop(0))
         return task(f'jf{iso}', IV.JOB_IDLE)
@@ -317,31 +324,30 @@ def reset_plan(wi):
     for d in (RESET + dt.timedelta(i) for i in range(5)):
         iso, wd = d.isoformat(), d.weekday()
         if wd < 5:
-            picks = [redo.pop(0) for _ in range(3) if redo]
-            content = [B(1, '09:00–11:00', 'Restart: re-solve', [rv(iso, x, '25 min each, approach and complexity out loud first.' if j == 0 else None) for j, x in enumerate(picks)]),
+            content = [B(1, '09:00–11:00', 'DSA sheet · Arrays', sheet_day(d)[1]),
                        B(2, '11:00–12:00', 'Design', [dict(hq.pop(0))]), ev(iso)]
         elif wd == 5:
-            content = [B(1, '09:00–10:30', 'Timed set', timed(iso, [('Array', 'medium', 25), ('Linked List', 'medium', 25)])), ev(iso)]
+            content = [B(1, '09:00–10:00', 'Re-solve', [rv(iso, x, 'From a blank file. Under 15 minutes means the pattern stuck.') for x in sorted([x for _, x in sheet_on], key=lambda x: -x['min'])[:2]]), ev(iso)]
         else:
             content = [B(2, '09:30–11:00', 'Plan', [task(f'plan{iso}', 'Read the reset plan: Routine and Roadmap tabs, and the next three weeks here'),
                                                     task(f'cu{iso}', 'Finish anything unticked from Friday and Saturday')])]
         add_day(d, wi, fixed_for(d, True), content)
-    week('Restart · warm-up', 'Re-solve what you already did, under time. Design at 11:00. Evenings: job prep.')
+    week('Fresh start · Arrays', 'The sheet from problem 1, two hours a morning. Design at 11:00. Evenings: job prep.')
     wi += 1
 
     # Light weeks while travelling: Wed Dec 23 – Sun Jan 3.
-    LIGHT = 'Travel days: one reading and one problem. Skip the problem if the day is full; mark the day off if you can do neither.'
+    LIGHT = 'Travel days: one reading and the next sheet problem. Skip the problem if the day is full; mark the day off if you can do neither.'
     for lo, hi in ((dt.date(2026, 12, 23), dt.date(2026, 12, 27)), (dt.date(2026, 12, 28), dt.date(2027, 1, 3))):
         for d in (lo + dt.timedelta(i) for i in range((hi - lo).days + 1)):
             iso, wd = d.isoformat(), d.weekday()
             if wd < 5:
-                items = [dict(hq.pop(0))] + ([rv(iso, redo.pop(0))] if redo else [])
+                items = [dict(hq.pop(0))] + sheet_day(d, 25)[1][:1]
                 items[0]['n'] = ' '.join(filter(None, [items[0].get('n'), LIGHT]))
                 content = [B(1, 'Any time, 1 hour', 'Light: design reading', items)]
             else:
                 content = [B(1, 'Any time, 1 hour', 'Light: job prep', [job(iso)])]
             add_day(d, wi, fixed_for(d, False), content)
-        week('Light week · travel', 'One design reading and one re-solve a day. Weekends: one job prep item.')
+        week('Light week · travel', 'One design reading and the next sheet problem a day. Weekends: one job prep item.')
         wi += 1
 
     # Core: the sheet in the mornings until it is done.
@@ -351,15 +357,10 @@ def reset_plan(wi):
         for wd in range(7):
             day = d + dt.timedelta(wd); iso = day.isoformat()
             if wd < 5:
-                chunk, mins = [], 0
-                while todo and (not chunk or mins + todo[0]['min'] <= 120):
-                    x = todo.pop(0); mins += x['min']; chunk.append(x)
+                chunk, items = sheet_day(day)
                 if chunk:
                     top = Counter(x['topic'] for x in chunk).most_common(1)[0][0]
                     tops += [t for t in dict.fromkeys(x['topic'] for x in chunk) if t not in tops]
-                    sheet_on.extend((day, x) for x in chunk)
-                    items = [task(x['k'], x['t'], x['u'], x.get('n')) for x in chunk]
-                    items[0]['n'] = ' '.join(filter(None, [items[0].get('n'), '25 min each, approach and complexity out loud first. Solved it before? Re-solve in 10 minutes.']))
                     morning = B(1, '09:00–11:00', f'DSA sheet · {IV.short(top)}', items)
                 else:
                     morning = B(1, '09:00–11:00', 'Timed set', timed(iso, [('any topic from the sheet', 'medium', 25), ('any topic from the sheet', 'medium', 25), ('any topic from the sheet', 'hard', 45)]))
